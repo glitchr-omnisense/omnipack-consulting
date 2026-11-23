@@ -4,9 +4,8 @@ namespace Base\Consulting\Form\Type;
 
 use Base\Consulting\Entity\Offering;
 use Base\Consulting\Form\Model\QuoteRequestModel;
-use Base\Consulting\Repository\OfferingRepository;
+use Base\Field\Type\SelectType;
 use Base\Form\Type\ContactType;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -24,10 +23,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class QuoteRequestType extends AbstractType
 {
-    public function __construct(private readonly OfferingRepository $offerings)
-    {
-    }
-
     public function getParent(): string
     {
         return ContactType::class;
@@ -49,12 +44,13 @@ class QuoteRequestType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('offering', EntityType::class, [
+            // The offerings a quote may be asked for (OfferingRepository::findQuotable()), by their title.
+            ->add('offering', SelectType::class, [
                 'class' => Offering::class,
                 'required' => false,
                 'placeholder' => 'quote.fields.offering_none',
-                'choices' => $this->offerings->findQuotable(),
-                'choice_label' => 'title',
+                'criteria' => ['visible' => true, 'quotable' => true],
+                'order_by' => ['position' => 'ASC'],
                 'label' => 'quote.fields.offering', 'translation_domain' => 'consulting',
             ])
             ->add('organisation', TextType::class, ['required' => false, 'label' => 'quote.fields.organisation', 'translation_domain' => 'consulting', 'attr' => ['autocomplete' => 'organization']])

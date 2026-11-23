@@ -31,6 +31,12 @@ bin/console doctrine:migrations:diff && bin/console doctrine:migrations:migrate 
 bin/console assets:install                                                       # public/css/consulting.css
 ```
 
+The persistence is the site's choice (3.0): the bundle requires no Doctrine package. With
+`omnibridge/doctrine` (the site requires `doctrine/orm` and `doctrine/doctrine-bundle` itself), the tables come from a
+migration, as above; with `omnibridge/eloquent`, from the entities' description - `bin/console omnibridge:schema:create`
+on an empty database, `bin/console omnibridge:schema:update --force` after an upgrade. The entities are found by
+themselves on either.
+
 ```cron
 10 4 * * *  php /srv/app/bin/console consulting:purge >> /srv/app/var/log/cron.consulting-purge.log 2>&1
 ```
@@ -51,9 +57,8 @@ The templates extend `layout1.html.twig` (`title`, `description`,
 ## Requirements
 
 - PHP 8.2 or later;
-- doctrine/orm 2.15 or 3;
-- omnisense/omnibase 7.0 or later 7.x, omnibridge/symfony 3.0 or later, omnipack/admin 2.x,
-  doctrine/doctrine-bundle 2.13 or 3;
+- omnisense/omnibase 7.2 or later 7.x, omnibridge/symfony 3.2 or later, omnipack/admin 2.x;
+- a persistence: omnibridge/doctrine (with doctrine/orm and doctrine/doctrine-bundle) or omnibridge/eloquent;
 - Symfony 6.4, 7 or 8 (config, dependency-injection, form, http-kernel,
   mailer, string, validator);
 - a mailer DSN, and `MAILER_CONTACT` (or `consulting.recipient`) for the

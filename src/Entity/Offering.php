@@ -7,7 +7,7 @@ use Base\Consulting\Repository\OfferingRepository;
 use Base\Consulting\Validator\OfferingRules;
 use Base\Database\Attribute\Uploader;
 use Base\Mapping as ORM;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Base\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\Validator\Constraints as Assert;
