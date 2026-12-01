@@ -7,6 +7,9 @@ omnibridge/doctrine (omnisense/omnibase 7.2, omnibridge/symfony 3.2).
 
 ### Changed
 
+- The quote requests' actions are pages of their own (omnipack/admin 2.2's `#[CrudAction]`):
+  `Controller\Admin\QuoteRequest\Answered`, `Archive` (`MarksQuoteRequest`).
+  `QuoteRequestCrudController::setTranslator()` is gone. Routes, addresses, tokens and permissions unchanged.
 - `doctrine/orm`, `doctrine/doctrine-bundle` and `symfony/doctrine-bridge` leave `require` (they stay in
   `require-dev` for the Doctrine half of the suite). A site on Doctrine requires them itself, with
   `omnibridge/doctrine`; one on Eloquent requires `omnibridge/eloquent`. `omnisense/omnibase` `^7.2`,

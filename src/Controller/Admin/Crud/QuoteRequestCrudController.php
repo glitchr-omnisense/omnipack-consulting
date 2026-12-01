@@ -2,7 +2,6 @@
 
 namespace Base\Consulting\Controller\Admin\Crud;
 
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Attribute\OpenToAdmins;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
@@ -10,17 +9,12 @@ use Base\Admin\Config\Crud;
 use Base\Admin\Controller\AbstractCrudController;
 use Base\Admin\Filter\Filters;
 use Base\Consulting\Entity\QuoteRequest;
-use Base\Consulting\Enum\QuoteStatus;
 use Base\Field\AssociationField;
 use Base\Field\DateTimeField;
 use Base\Field\IdField;
 use Base\Field\SelectField;
 use Base\Field\TextareaField;
 use Base\Field\TextField;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Contracts\Service\Attribute\Required;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The quote requests from the site, read and followed: answered, archived,
@@ -29,14 +23,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 #[OpenToAdmins(actions: ['answered', 'archive'])]
 class QuoteRequestCrudController extends AbstractCrudController
 {
-    private ?TranslatorInterface $translator = null;
-
-    #[Required]
-    public function setTranslator(TranslatorInterface $translator): void
-    {
-        $this->translator = $translator;
-    }
-
     public static function getEntityFqcn(): string
     {
         return QuoteRequest::class;
@@ -84,29 +70,5 @@ class QuoteRequestCrudController extends AbstractCrudController
         yield TextField::new('budget', '@consulting.admin.quote.budget')->setColumns(4)->setDisabled()->hideOnIndex();
         yield TextareaField::new('message', '@consulting.admin.quote.message')->setDisabled()->hideOnIndex();
         yield TextareaField::new('notes', '@consulting.admin.quote.notes')->setRequired(false)->hideOnIndex();
-    }
-
-    #[AdminAction('/{entityId}/answered')]
-    public function answered(Request $request, string $entityId): Response
-    {
-        return $this->mark($request, $entityId, QuoteStatus::ANSWERED);
-    }
-
-    #[AdminAction('/{entityId}/archive')]
-    public function archive(Request $request, string $entityId): Response
-    {
-        return $this->mark($request, $entityId, QuoteStatus::ARCHIVED);
-    }
-
-    private function mark(Request $request, string $entityId, QuoteStatus $status): Response
-    {
-        /** @var QuoteRequest $quote */
-        $quote = $this->findEntity($entityId);
-        $quote->setStatus($status);
-        $this->unitOfWork->flush();
-        $this->addFlash('success', $this->translator?->trans('admin.quote.flash.'.$status->value, ['name' => $quote->getName()], 'consulting') ?? $status->value);
-        $back = (string) $request->headers->get('referer');
-
-        return '' !== $back && parse_url($back, \PHP_URL_HOST) === $request->getHost() ? $this->redirect($back) : $this->redirectToIndex();
     }
 }
